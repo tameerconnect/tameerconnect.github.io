@@ -1,65 +1,144 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TameerConnect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tameer Connect</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#222}
-header{background:#0f766e;color:white;padding:28px 16px;text-align:center}
-header h1{margin:0;font-size:32px}
-header p{margin:8px 0 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px}
-.card{background:white;border-radius:16px;padding:22px 10px;text-align:center;font-size:20px;font-weight:bold;box-shadow:0 2px 8px #0002}
-.icon{font-size:38px;display:block;margin-bottom:8px}
-h2{padding:8px 16px 0}
-.worker{background:white;margin:14px 16px;padding:18px;border-radius:16px;box-shadow:0 2px 8px #0002}
-.worker h3{margin:0 0 6px;font-size:22px}
-.worker p{margin:4px 0;color:#555}
-.btns{display:flex;gap:10px;margin-top:14px}
-.btn{flex:1;text-align:center;padding:13px;border-radius:12px;color:white;text-decoration:none;font-weight:bold;font-size:17px}
-.call{background:#0f766e}
-.wa{background:#25d366}
-footer{text-align:center;padding:20px;color:#777}
+body{font-family:sans-serif;background:#f4f6f5;margin:0;padding:16px;color:#222}
+h1{text-align:center;color:#0b6e4f}
+.card{background:#fff;border-radius:12px;padding:16px;margin:12px auto;max-width:560px;box-shadow:0 2px 8px #0002}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{background:#0b6e4f;color:#fff;border:0;font-weight:bold}
+button.alt{background:#fff;color:#0b6e4f;border:1px solid #0b6e4f}
+.item{border-top:1px solid #eee;padding:10px 0}
+small{color:#666}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<header>
-<h1>TameerConnect</h1>
-<p>Apne ilaqay ke karigar, ek hi jagah</p>
-</header>
+<h1>🏗️ Tameer Connect</h1>
 
-<div class="grid">
-<div class="card"><span class="icon">🧱</span>Mistri</div>
-<div class="card"><span class="icon">🎨</span>Painter</div>
-<div class="card"><span class="icon">🔧</span>Plumber</div>
-<div class="card"><span class="icon">💡</span>Electrician</div>
-<div class="card"><span class="icon">🪚</span>Carpenter</div>
-<div class="card"><span class="icon">🏗️</span>Thekedar</div>
+<div class="card" id="authBox">
+<h3>لاگ اِن کریں</h3>
+<input id="email" type="email" placeholder="ای میل">
+<input id="pass" type="password" placeholder="پاس ورڈ">
+<button id="loginBtn">لاگ اِن</button>
+<button id="signupBtn" class="alt">نیا اکاؤنٹ بنائیں</button>
+<p id="authMsg"></p>
 </div>
 
-<h2>Hamare Karigar</h2>
-
-<div class="worker">
-<h3>Hafiz Adeeb</h3>
-<p>Tile Fixer</p>
-<p>📍 Lappy Wali, Pasrur, Sialkot</p>
-<div class="btns">
-<a class="btn call" href="tel:+923076146992">📞 Call</a>
-<a class="btn wa" href="https://wa.me/923076146992">WhatsApp</a>
-</div>
+<div id="appBox" class="hidden">
+<div class="card">
+<p id="who"></p>
+<button id="logoutBtn" class="alt">لاگ آؤٹ</button>
 </div>
 
-<div class="worker">
-<h3>Zee Ali</h3>
-<p>Pathar Polish</p>
-<p>📍 Lappy Wali, Pasrur, Sialkot</p>
-<div class="btns">
-<a class="btn call" href="tel:+923452090416">📞 Call</a>
-<a class="btn wa" href="https://wa.me/923452090416">WhatsApp</a>
-</div>
+<div class="card">
+<h3>👷 میری کاریگر پروفائل</h3>
+<input id="wName" placeholder="نام">
+<select id="wSkill">
+<option>مستری</option><option>پلمبر</option><option>الیکٹریشن</option>
+<option>پینٹر</option><option>بڑھئی</option><option>ٹائل والا</option>
+<option>ویلڈر</option><option>مزدور</option>
+</select>
+<input id="wCity" placeholder="شہر">
+<input id="wPhone" placeholder="موبائل نمبر">
+<input id="wRate" type="number" placeholder="میرا ریٹ، روپے فی دن">
+<button id="saveWorker">پروفائل محفوظ کریں</button>
 </div>
 
-<footer>TameerConnect</footer>
+<div class="card">
+<h3>📋 کام کروانا ہے؟ یہاں لکھیں</h3>
+<input id="jTitle" placeholder="کام کیا ہے؟ مثلاً باتھ روم کی ٹائل">
+<textarea id="jDesc" placeholder="تفصیل لکھیں"></textarea>
+<input id="jCity" placeholder="شہر">
+<input id="jBudget" type="number" placeholder="بجٹ، روپے">
+<button id="postJob">کام شائع کریں</button>
+</div>
+
+<div class="card"><h3>👷 کاریگر</h3><div id="workers"></div></div>
+<div class="card"><h3>📋 کام (Jobs)</h3><div id="jobs"></div></div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,addDoc,collection,onSnapshot,updateDoc,arrayUnion,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyCYzN04ImtBWMG3qOh9sQ-Iaf8npIrKyEI",
+authDomain:"tameer-connect.firebaseapp.com",
+projectId:"tameer-connect",
+storageBucket:"tameer-connect.firebasestorage.app",
+messagingSenderId:"1087614460358",
+appId:"1:1087614460358:web:cdfcbee37c7179db6992c7",
+measurementId:"G-JXGLNRQ3TL"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let me=null, myName="";
+
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("pass").value)}catch(e){$("authMsg").textContent="لاگ اِن نہیں ہوا، ای میل یا پاس ورڈ غلط ہے"}};
+$("signupBtn").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("pass").value)}catch(e){$("authMsg").textContent="اکاؤنٹ نہیں بنا، پاس ورڈ کم از کم 6 حرف کا رکھیں"}};
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+me=user;
+$("authBox").classList.toggle("hidden",!!user);
+$("appBox").classList.toggle("hidden",!user);
+if(!user)return;
+$("who").textContent="لاگ اِن: "+user.email;
+loadWorkers(); loadJobs();
+});
+
+$("saveWorker").onclick=async()=>{
+myName=$("wName").value;
+await setDoc(doc(db,"workers",me.uid),{
+name:myName, skill:$("wSkill").value, city:$("wCity").value,
+phone:$("wPhone").value, rate:Number($("wRate").value||0), email:me.email
+},{merge:true});
+alert("پروفائل محفوظ ہو گئی");
+};
+
+$("postJob").onclick=async()=>{
+await addDoc(collection(db,"jobs"),{
+title:$("jTitle").value, description:$("jDesc").value,
+city:$("jCity").value, budget:Number($("jBudget").value||0),
+clientEmail:me.email, clientUid:me.uid,
+date:new Date().toISOString().slice(0,10),
+createdAt:serverTimestamp(), offers:[]
+});
+alert("کام شائع ہو گیا");
+};
+
+function loadWorkers(){
+onSnapshot(collection(db,"workers"),snap=>{
+$("workers").innerHTML="";
+snap.forEach(d=>{const w=d.data();
+if(d.id===me.uid)myName=w.name||"";
+$("workers").innerHTML+=`<div class="item"><b>${w.name||""}</b>، ${w.skill||""}<br>
+<small>${w.city||""} | ${w.phone||""} ${w.rate?"| ریٹ: "+w.rate+" روپے فی دن":""}</small></div>`;});
+});
+}
+function loadJobs(){
+onSnapshot(collection(db,"jobs"),snap=>{
+$("jobs").innerHTML="";
+snap.forEach(d=>{const j=d.data();
+let offers=(j.offers||[]).map(o=>`<br><small>💬 ${o.name||""}: ${o.rate||""} روپے</small>`).join("");
+$("jobs").innerHTML+=`<div class="item"><b>${j.title||j.description||"کام"}</b><br>
+<small>${j.city||""} | بجٹ: ${j.budget||""} روپے | ${j.clientEmail||""}</small>
+${j.description?"<br>"+j.description:""}${offers}
+<button onclick="offer('${d.id}')">میں یہ کام کروں گا، بولی دیں</button></div>`;});
+});
+}
+window.offer=async(id)=>{
+const rate=prompt("آپ کتنے میں یہ کام کریں گے؟ روپے لکھیں");
+if(!rate)return;
+await updateDoc(doc(db,"jobs",id),{offers:arrayUnion({workerUid:me.uid,name:myName||me.email,rate:Number(rate)})});
+alert("آپ کی بولی پہنچ گئی");
+};
+</script>
 </body>
 </html>
