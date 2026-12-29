@@ -20,7 +20,6 @@ small{color:#666}.hidden{display:none}
 </head>
 <body>
 <h1>🏗️ Tameer Connect</h1>
-
 <div class="card" id="authBox">
 <h3>لاگ اِن کریں</h3>
 <input id="email" type="email" placeholder="ای میل">
@@ -32,7 +31,6 @@ small{color:#666}.hidden{display:none}
 
 <div id="appBox" class="hidden">
 <div class="card"><p id="who"></p><button id="logoutBtn" class="alt">لاگ آؤٹ</button></div>
-
 <div class="card">
 <h3>آپ کیا چاہتے ہیں؟</h3>
 <div class="row">
@@ -40,9 +38,11 @@ small{color:#666}.hidden{display:none}
 <button id="roleClient" class="alt">🏠 کام کروانا ہے</button>
 </div>
 <h3>📍 اپنا علاقہ چنیں</h3>
-<select id="province"><option>Punjab</option></select>
+<select id="country"><option>Pakistan</option></select>
+<select id="province"></select>
 <select id="district"></select>
 <select id="tehsil"></select>
+<small id="areaMsg">علاقوں کی فہرست آ رہی ہے...</small>
 </div>
 
 <div class="card hidden" id="workerForm">
@@ -75,35 +75,30 @@ const firebaseConfig={apiKey:"AIzaSyCYzN04ImtBWMG3qOh9sQ-Iaf8npIrKyEI",authDomai
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let me=null,myName="",allWorkers=[],allJobs=[];
+let me=null,myName="",allWorkers=[],allJobs=[],geo=null;
 
-const areas={
-"Sialkot":["Sialkot","Daska","Pasrur","Sambrial"],
-"Gujranwala":["Gujranwala City","Gujranwala Saddar","Kamoke","Nowshera Virkan","Wazirabad"],
-"Narowal":["Narowal","Shakargarh","Zafarwal"],
-"Gujrat":["Gujrat","Kharian","Sara-i-Alamgir"],
-"Lahore":["Lahore City","Lahore Cantt","Model Town","Raiwind","Shalimar"],
-"Sheikhupura":["Sheikhupura","Ferozewala","Muridke","Safdarabad","Sharaqpur"],
-"Kasur":["Kasur","Chunian","Kot Radha Kishan","Pattoki"],
-"Faisalabad":["Faisalabad City","Faisalabad Saddar","Chak Jhumra","Jaranwala","Samundri","Tandlianwala"],
-"Rawalpindi":["Rawalpindi","Gujar Khan","Kahuta","Kallar Syedan","Murree","Taxila"],
-"Multan":["Multan City","Multan Saddar","Jalalpur Pirwala","Shujabad"],
-"Bahawalpur":["Bahawalpur City","Bahawalpur Saddar","Ahmadpur East","Hasilpur","Khairpur Tamewali","Yazman"],
-"Sargodha":["Sargodha","Bhalwal","Bhera","Kot Momin","Sahiwal","Sillanwali"],
-"Jhang":["Jhang","Ahmadpur Sial","Shorkot","18 Hazari"],
-"Sahiwal":["Sahiwal","Chichawatni"],
-"Okara":["Okara","Depalpur","Renala Khurd"],
-"Vehari":["Vehari","Burewala","Mailsi"],
-"Rahim Yar Khan":["Rahim Yar Khan","Khanpur","Liaquatpur","Sadiqabad"],
-"Dera Ghazi Khan":["Dera Ghazi Khan","Kot Chutta","Taunsa"],
-"Mianwali":["Mianwali","Isa Khel","Piplan"],
-"Attock":["Attock","Fateh Jang","Hasan Abdal","Hazro","Jand","Pindigheb"]
-};
-$("district").innerHTML='<option value="">All District</option>'+Object.keys(areas).map(d=>`<option>${d}</option>`).join("");
-function fillTehsil(){const d=$("district").value;$("tehsil").innerHTML='<option value="">All Tehsil</option>'+(areas[d]||[]).map(t=>`<option>${t}</option>`).join("");}
-$("district").onchange=()=>{fillTehsil();draw();};
+const provinces=["Punjab","Sindh","Khyber Pakhtunkhwa","Balochistan","Islamabad Capital Territory","Azad Jammu and Kashmir","Gilgit-Baltistan"];
+$("province").innerHTML='<option value="">All Pakistan</option>'+provinces.map(p=>`<option>${p}</option>`).join("");
+function fill(sel,label,items){$(sel).innerHTML=`<option value="">${label}</option>`+(items||[]).map(x=>`<option>${x}</option>`).join("");}
+fill("district","All District",[]);fill("tehsil","All Tehsil",[]);
+
+try{
+geo=await import("https://esm.sh/pakdatakit/geo");
+$("areaMsg").textContent="پورے پاکستان کی فہرست آ گئی ہے";
+}catch(e){$("areaMsg").textContent="فہرست نہیں آئی، انٹرنیٹ چیک کر کے صفحہ دوبارہ کھولیں";}
+
+function districtsOf(p){
+if(!geo||!p)return[];
+try{return geo.getDistrictsByProvince(p)||[]}catch(e){}
+try{return geo.getDistrictsByProvince(p.replace(" Capital Territory",""))||[]}catch(e){return[]}
+}
+function tehsilsOf(d){
+if(!geo||!d)return[];
+try{return geo.getTehsils(d)||[]}catch(e){return[]}
+}
+$("province").onchange=()=>{fill("district","All District",districtsOf($("province").value));fill("tehsil","All Tehsil",[]);draw();};
+$("district").onchange=()=>{fill("tehsil","All Tehsil",tehsilsOf($("district").value));draw();};
 $("tehsil").onchange=draw;
-fillTehsil();
 
 function setRole(r){
 $("roleWorker").className=r==="worker"?"on":"alt";
@@ -124,20 +119,20 @@ onSnapshot(collection(db,"workers"),s=>{allWorkers=s.docs.map(d=>({id:d.id,...d.
 onSnapshot(collection(db,"jobs"),s=>{allJobs=s.docs.map(d=>({id:d.id,...d.data()}));draw();});
 });
 
-$("saveWorker").onclick=async()=>{if(!$("district").value)return alert("پہلے ضلع چنیں");myName=$("wName").value;
-await setDoc(doc(db,"workers",me.uid),{name:myName,skill:$("wSkill").value,province:"Punjab",district:$("district").value,tehsil:$("tehsil").value,city:$("tehsil").value||$("district").value,phone:$("wPhone").value,rate:Number($("wRate").value||0),email:me.email},{merge:true});
+function area(){return{country:"Pakistan",province:$("province").value,district:$("district").value,tehsil:$("tehsil").value,city:$("tehsil").value||$("district").value};}
+$("saveWorker").onclick=async()=>{if(!$("province").value||!$("district").value)return alert("پہلے صوبہ اور ضلع چنیں");myName=$("wName").value;
+await setDoc(doc(db,"workers",me.uid),{name:myName,skill:$("wSkill").value,...area(),phone:$("wPhone").value,rate:Number($("wRate").value||0),email:me.email},{merge:true});
 alert("پروفائل محفوظ ہو گئی");};
-
-$("postJob").onclick=async()=>{if(!$("district").value)return alert("پہلے ضلع چنیں");
-await addDoc(collection(db,"jobs"),{title:$("jTitle").value,description:$("jDesc").value,province:"Punjab",district:$("district").value,tehsil:$("tehsil").value,city:$("tehsil").value||$("district").value,phone:$("jPhone").value,budget:Number($("jBudget").value||0),clientEmail:me.email,clientUid:me.uid,date:new Date().toISOString().slice(0,10),createdAt:serverTimestamp(),offers:[]});
+$("postJob").onclick=async()=>{if(!$("province").value||!$("district").value)return alert("پہلے صوبہ اور ضلع چنیں");
+await addDoc(collection(db,"jobs"),{title:$("jTitle").value,description:$("jDesc").value,...area(),phone:$("jPhone").value,budget:Number($("jBudget").value||0),clientEmail:me.email,clientUid:me.uid,date:new Date().toISOString().slice(0,10),createdAt:serverTimestamp(),offers:[]});
 alert("کام شائع ہو گیا");};
 
-function match(x){return (!$("district").value||x.district===$("district").value||x.city===$("district").value)&&(!$("tehsil").value||x.tehsil===$("tehsil").value||x.city===$("tehsil").value);}
+function match(x){return (!$("province").value||x.province===$("province").value)&&(!$("district").value||x.district===$("district").value)&&(!$("tehsil").value||x.tehsil===$("tehsil").value);}
 function draw(){
 const meW=allWorkers.find(w=>w.id===me?.uid);if(meW)myName=meW.name||"";
-$("workers").innerHTML=allWorkers.filter(match).map(w=>`<div class="item"><b>${w.name||""}</b>، ${w.skill||""} <span class="tag">${w.tehsil||w.city||w.district||""}</span><br><small>${w.district||""} | ${w.phone||""} ${w.rate?"| ریٹ: "+w.rate+" روپے فی دن":""}</small></div>`).join("")||"<small>اس علاقے میں ابھی کوئی کاریگر نہیں</small>";
+$("workers").innerHTML=allWorkers.filter(match).map(w=>`<div class="item"><b>${w.name||""}</b>، ${w.skill||""} <span class="tag">${w.tehsil||w.city||w.district||""}</span><br><small>${w.province||""} | ${w.district||""} | ${w.phone||""} ${w.rate?"| ریٹ: "+w.rate+" روپے فی دن":""}</small></div>`).join("")||"<small>اس علاقے میں ابھی کوئی کاریگر نہیں</small>";
 $("jobs").innerHTML=allJobs.filter(match).map(j=>{let o=(j.offers||[]).map(x=>`<br><small>💬 ${x.name||""}: ${x.rate||""} روپے</small>`).join("");
-return `<div class="item"><b>${j.title||j.description||"کام"}</b> <span class="tag">${j.tehsil||j.city||j.district||""}</span><br><small>بجٹ: ${j.budget||""} روپے | رابطہ: ${j.phone||j.clientEmail||""} | ${j.date||""}</small>${j.description?"<br>"+j.description:""}<br><small>آفرز (${(j.offers||[]).length})</small>${o}<button onclick="offer('${j.id}')">میں یہ کام کروں گا، بولی دیں</button></div>`;}).join("")||"<small>اس علاقے میں ابھی کوئی کام نہیں</small>";
+return `<div class="item"><b>${j.title||j.description||"کام"}</b> <span class="tag">${j.tehsil||j.city||j.district||""}</span><br><small>${j.province||""} | ${j.district||""} | بجٹ: ${j.budget||""} روپے | رابطہ: ${j.phone||j.clientEmail||""} | ${j.date||""}</small>${j.description?"<br>"+j.description:""}<br><small>آفرز (${(j.offers||[]).length})</small>${o}<button onclick="offer('${j.id}')">میں یہ کام کروں گا، بولی دیں</button></div>`;}).join("")||"<small>اس علاقے میں ابھی کوئی کام نہیں</small>";
 }
 window.offer=async(id)=>{const rate=prompt("آپ کتنے میں یہ کام کریں گے؟ روپے لکھیں");if(!rate)return;
 await updateDoc(doc(db,"jobs",id),{offers:arrayUnion({workerUid:me.uid,name:myName||me.email,rate:Number(rate)})});alert("آپ کی بولی پہنچ گئی");};
