@@ -1,0 +1,16 @@
+{
+  "name": "Tameer Connect",
+  "short_name": "Tameer Connect",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#02194d",
+  "theme_color": "#02194d",
+  "icons": [
+    {
+      "src": "282f7054-54d3-4b61-9572-f5248cb2c78e_6259EBC0-D9BF-469D-9992-1CACCAB401FC.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
